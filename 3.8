@@ -1,0 +1,125 @@
+#include <iostream>
+#include <fstream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node* next;
+    Node* prev;
+};
+
+// створення заголовного (sentinel)
+Node* createHead() {
+    Node* head = new Node;
+    head->next = head;
+    head->prev = head;
+    return head;
+}
+
+// додавання в кінець
+void add(Node* head, int value) {
+    Node* newNode = new Node{ value, head, head->prev };
+
+    head->prev->next = newNode;
+    head->prev = newNode;
+}
+
+// зчитування з файлу
+void readFromFile(Node* head, const char* filename) {
+    ifstream file(filename);
+    int x;
+
+    while (file >> x) {
+        add(head, x);
+    }
+}
+
+// обхід вперед
+void printForward(Node* head) {
+    Node* temp = head->next;
+    while (temp != head) {
+        cout << temp->data << " ";
+        temp = temp->next;
+    }
+    cout << endl;
+}
+
+// обхід назад
+void printBackward(Node* head) {
+    Node* temp = head->prev;
+    while (temp != head) {
+        cout << temp->data << " ";
+        temp = temp->prev;
+    }
+    cout << endl;
+}
+
+// вставка на позицію
+void insertAt(Node* head, int pos, int value) {
+    Node* temp = head->next;
+    int i = 0;
+
+    while (temp != head && i < pos) {
+        temp = temp->next;
+        i++;
+    }
+
+    Node* newNode = new Node{ value, temp, temp->prev };
+
+    temp->prev->next = newNode;
+    temp->prev = newNode;
+}
+
+// видалення заголовного
+Node* deleteHead(Node* head) {
+    if (head->next == head) return nullptr;
+
+    Node* newHead = head->next;
+
+    head->prev->next = head->next;
+    head->next->prev = head->prev;
+
+    delete head;
+    return newHead;
+}
+
+// очищення
+void deleteList(Node* head) {
+    Node* temp = head->next;
+
+    while (temp != head) {
+        Node* del = temp;
+        temp = temp->next;
+        delete del;
+    }
+
+    delete head;
+}
+
+int main() {
+    Node* head = createHead();
+
+    readFromFile(head, "C:\\nu lp\\Student\\pkr_3.8\\x64\\Debug\\input.txt");
+
+    cout << "Forward: ";
+    printForward(head);
+
+    cout << "Backward: ";
+    printBackward(head);
+
+    int pos, value;
+    cout << "Enter position and value: ";
+    cin >> pos >> value;
+
+    insertAt(head, pos, value);
+
+    cout << "After insert: ";
+    printForward(head);
+
+    head = deleteHead(head);
+
+    cout << "After deleting head: ";
+    printForward(head);
+
+    deleteList(head);
+}
